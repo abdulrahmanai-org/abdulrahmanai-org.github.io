@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -592,17 +592,23 @@
 
         function toggleLanguage() {
             const currentLang = document.documentElement.getAttribute('lang');
-            setLanguage(currentLang === 'ar' ? 'en' : 'ar');
+            const next = currentLang === 'ar' ? 'en' : 'ar';
+            setLanguage(next);
+            try { localStorage.setItem('lang', next); } catch (e) {}
         }
 
-        window.onload = function() {
-            const userLang = navigator.language || navigator.userLanguage;
-            if (userLang.startsWith('ar')) {
-                setLanguage('ar');
+        // Arabic by default; ?lang=en or the visitor's own choice overrides it
+        (function () {
+            let lang = 'ar';
+            const fromUrl = new URLSearchParams(location.search).get('lang');
+            if (fromUrl === 'en' || fromUrl === 'ar') {
+                lang = fromUrl;
+                try { localStorage.setItem('lang', fromUrl); } catch (e) {}
             } else {
-                setLanguage('en');
+                try { lang = localStorage.getItem('lang') || 'ar'; } catch (e) {}
             }
-        };
+            setLanguage(lang);
+        })();
     </script>
 </body>
 </html>
